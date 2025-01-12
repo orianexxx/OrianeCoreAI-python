@@ -2,11 +2,15 @@
 
 ## Getting started
 
+Make sure to have intalled python 3.11 in your local enviropment.
+
+https://www.python.org/downloads/release/python-3110/
+
 ```bash
-source .venv/bin/activate
-python main.py
+python3 install -r requirements.txt
+python3 main.py
 ```
 
 Server is running on localhost:8000
 
-[http://localhost:8000/docs]
+API Swagger: http://localhost:8000/docs
