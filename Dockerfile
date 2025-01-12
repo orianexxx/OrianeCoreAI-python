@@ -19,11 +19,14 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Verify uvicorn installation
+RUN which uvicorn && uvicorn --version
+
 # Copy the rest of the application code
 COPY . .
 
 # Expose the port the app runs on
 EXPOSE 8080
 
-# Command to run the application
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
+# Command to run the application (using shell form)
+CMD uvicorn main:app --host 0.0.0.0 --port 8080
