@@ -29,4 +29,4 @@ COPY . .
 EXPOSE 8080
 
 # Command to run the application (using exec form for better signal handling)
-CMD ["python3", "main.py"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
