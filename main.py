@@ -1,10 +1,23 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
+from fastapi.openapi.docs import get_swagger_ui_html, get_redoc_html
 from models.insta_video_comparator import InstagramVideoComparator
 
-app = FastAPI()
+api_title = 'Oriane AI Server'
 
-@app.get("/")
+app = FastAPI(docs_url=None, redoc_url=None, title=api_title)
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui_html():
+  return get_swagger_ui_html(
+    openapi_url="/openapi.json",
+    title=api_title,
+    swagger_favicon_url="/static/favicon.png"
+  )
+
+@app.get("/", include_in_schema=False)
 def read_root():
   '''
   Root endpoint for the API.
@@ -13,7 +26,7 @@ def read_root():
   '''
   return {"message": "Welcome to Oriane's AI server"}
 
-@app.post("/instagram/video-comparator")
+@app.post("/instagram/video-comparator", tags=['Models'])
 def video_comparator(url1: str, url2: str):
   '''
   Compare two Instagram videos and return their similarity percentage.
