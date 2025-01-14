@@ -42,3 +42,7 @@ def video_comparator(url1: str, url2: str):
   if similarity == -1.0:
     raise HTTPException(status_code=400, detail="Failed to fetch one or both videos.")
   return {"similarity_percentage": similarity}
+
+if __name__ == '__main__':
+  import uvicorn
+  uvicorn.run(app, host='127.0.0.1', port=8000)
