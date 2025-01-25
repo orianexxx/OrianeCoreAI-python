@@ -1,22 +1,27 @@
+import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.docs import get_swagger_ui_html
 from models.insta_video_comparator import InstagramVideoComparator
-import uvicorn
 
 
-api_title = "Oriane AI Server"
+API_TITLE = "Oriane AI Server"
 
-app = FastAPI(docs_url=None, redoc_url=None, title=api_title)
+app = FastAPI(docs_url=None, redoc_url=None, title=API_TITLE)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui_html():
+    """
+    Customized Swagger UI endpoint.
+    Returns:
+      str: The HTML content of the Swagger UI.
+    """
     return get_swagger_ui_html(
         openapi_url="/openapi.json",
-        title=api_title,
+        title=API_TITLE,
         swagger_favicon_url="/static/favicon.png",
     )
 
