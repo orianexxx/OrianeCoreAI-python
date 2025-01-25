@@ -2,14 +2,16 @@
 
 ## Getting started
 
-Make sure to activate the virtual enviroment or to have installed 
-python 3.11 in your local enviropment.
+Make sure to have installed python 3.11 in your machine.
 
 https://www.python.org/downloads/release/python-3110/
 
 ### Run it with the virtual enviroment (Recommended)
 ```bash
+which python3
+python3 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
 python app.py
 ```
 - For development run hot-reloading with uvicorn:
