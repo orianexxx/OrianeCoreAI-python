@@ -1,8 +1,8 @@
+import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.docs import get_swagger_ui_html
-from api.instagram.reel_comparator import InstagramReelComparator
-import uvicorn
+from api.instagram.reel_comparator import InstagramReelComparatorAPI
 
 
 API_TITLE = "Oriane AI Server"
@@ -34,7 +34,9 @@ async def read_root():
 
 
 @app.post("/instagram/reel-comparator", tags=["Video Models"])
-async def reel_comparator(url1_or_shortcode1: str, url2_or_shortcode2: str, start_frame=0, end_frame=32):
+async def reel_comparator(
+    url1_or_shortcode1: str, url2_or_shortcode2: str, start_frame=0, end_frame=32, metadata=True
+):
     """
     \nCompare two Instagram videos and return their similarity percentage.
     \nArgs:
@@ -42,18 +44,31 @@ async def reel_comparator(url1_or_shortcode1: str, url2_or_shortcode2: str, star
         \n- url2_or_shortcode2 (str): The video/reel URL or the reel ShortCode.
         \n- start_frame (int, optional): The start frame for video comparison. Defaults to 0.
         \n- end_frame (int, optional): The end frame for video comparison. Defaults to 32.
+        \n- metadata (bool, optional): Whether to output metadata. Defaults to True.
     \nReturns:
       \n- JSON: A dictionary containing the similarity percentage.
     \nRaises:
       \n- HTTPException: If the input URLs or shortcodes are invalid.
     """
-    model = InstagramReelComparator(url1_or_shortcode1, url2_or_shortcode2, start_frame, end_frame, LOGS)
-    similarity = model.prediction
-    if similarity == -1.0:
-        raise HTTPException(
-            status_code=400, detail="Failed to fetch one or both videos."
+    try:
+        model = InstagramReelComparatorAPI(
+            url1_or_shortcode1, url2_or_shortcode2, start_frame, end_frame, LOGS, metadata
         )
-    return {"similarity_percentage": similarity}
+        similarity = model.prediction
+        response = {
+            "similarity_percentage": model.prediction,
+            "metadata": model.metadata
+        }
+        if similarity == -1.0:
+            raise HTTPException(
+                status_code=400, detail="Failed to fetch one or both videos."
+            )
+        return response
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="An unexpected error occurred")
+
 
 def run_app(host: str, port: int):
     uvicorn.run(app, host=host, port=port)
