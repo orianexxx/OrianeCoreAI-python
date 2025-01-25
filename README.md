@@ -2,26 +2,39 @@
 
 ## Getting started
 
-Make sure to have intalled python 3.11 in your local enviropment.
+Make sure to have installed python 3.11 in your machine.
 
 https://www.python.org/downloads/release/python-3110/
 
+### Run it with the virtual enviroment (Recommended)
+```bash
+which python3
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+- For development run hot-reloading with uvicorn:
+```bash
+uvicorn app:app --host 0.0.0.0 --port 8080 --reload
+```
+
+### Run it with you local python3
 ```bash
 python3 install -r requirements.txt
 python3 main.py
 ```
 
-Server is running on localhost:8000
-
-API Swagger: http://localhost:8000/docs
+> Server should be running on: [localhost](http://localhost:8080/)
+> API Swagger: http://localhost:8080/docs
 
 ## Run it with Docker
 
-Install and/or run Docker Desktop:
+1. Install and/or run Docker Desktop:
 
 https://docs.docker.com/desktop/
 
-Once Docker is running, execute the following command:
+2. Once Docker is running, execute the following command:
 
 ```bash
 docker build -t dev/oriane-ai-server .
@@ -30,8 +43,10 @@ docker build -t dev/oriane-ai-server .
 Once is built, run the container by:
 
 ```bash
-docker run -p 8000:8000 dev/oriane-ai-server
+docker run -p 8080:8080 dev/oriane-ai-server
 ```
 
 In your browser navigate to: http://localhost:8000/docs
+
+## Contribute
 

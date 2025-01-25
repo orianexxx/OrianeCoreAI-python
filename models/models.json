@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "model_type": "video",
+    "model_name": "openai/clip-vit-base-patch32",
+    "self_hosted": true,
+    "self_trained": false,
+    "pre_trained": true,
+    "parameters": [
+      {
+        "param_name": "patch_size",
+        "param_value": "32"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "model_type": "video",
+    "model_name": "facebook/timesformer-base-finetuned-k400",
+    "self_hosted": true,
+    "self_trained": false,
+    "pre_trained": true,
+    "parameters": [
+      {
+        "param_name": "patch_size",
+        "param_value": "32"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "model_type": "audio",
+    "model_name": "openai/clip-vit-base-patch32",
+    "self_hosted": true,
+    "self_trained": false,
+    "pre_trained": true,
+    "parameters": [
+      {
+        "param_name": "patch_size",
+        "param_value": "32"
+      }
+    ]
+  }
+]

@@ -1,10 +1,18 @@
+<<<<<<< HEAD
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.docs import get_swagger_ui_html
 from models.insta_video_comparator import InstagramVideoComparator
+=======
+import os
+from dotenv import load_dotenv
+from app import run_app
+>>>>>>> main
 
+load_dotenv()
 
+<<<<<<< HEAD
 API_TITLE = "Oriane AI Server"
 
 app = FastAPI(docs_url=None, redoc_url=None, title=API_TITLE)
@@ -54,7 +62,14 @@ def video_comparator(url1: str, url2: str):
             status_code=400, detail="Failed to fetch one or both videos."
         )
     return {"similarity_percentage": similarity}
+=======
+PORT = os.environ.get('PORT', 8080)
+USERNAME = os.getenv("BASIC_AUTH_USERNAME")
+PASSWORD = os.getenv("BASIC_AUTH_PASSWORD")
+>>>>>>> main
 
+if not USERNAME or not PASSWORD:
+    raise RuntimeError("BASIC_AUTH_USERNAME or BASIC_AUTH_PASSWORD not set in .env file")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8080)
+    run_app(host="127.0.0.1", port=int(PORT))
