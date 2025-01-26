@@ -1,5 +1,6 @@
 import os
 import cv2
+import time
 import librosa
 from lib.scraping.instagram import get_instagram_reel, get_instagram_shortcode
 from models.audio.audio_frames_comparator import AudioFramesComparatorModel
@@ -16,6 +17,7 @@ class InstagramReelAudioComparatorAPI:
         """
         Initializes the InstagramReelAudioComparatorAPI class.
         """
+        start_time = time.time()
         self.sample_rate_frequency = sample_rate_hz
         self.start_frame = start_frame
         self.end_frame = end_frame
@@ -55,6 +57,8 @@ class InstagramReelAudioComparatorAPI:
         raw_prediction = self.model.compare_audios(self.audio1, self.audio2)
         self.prediction = round(float(raw_prediction), 2) if raw_prediction else None
         self._log_prediction()
+        end_time = time.time()
+        self.time_to_response = end_time - start_time
         if metadata:
             self._extract_and_store_metadata()
 
@@ -99,7 +103,8 @@ class InstagramReelAudioComparatorAPI:
             "full_audio1_duration": self.full_audio1_duration,
             "full_audio2_duration": self.full_audio2_duration,
             "model": self.model_name,
-            "prediction": round(self.prediction / 100, 4) if self.prediction else None
+            "prediction": round(self.prediction / 100, 4) if self.prediction else None,
+            "time_to_response_seconds": round(self.time_to_response, 2)
         })
 
     def _extract_fps(self, video_content):

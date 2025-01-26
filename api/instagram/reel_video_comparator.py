@@ -1,5 +1,6 @@
 import os
 import cv2
+import time
 from lib.scraping.instagram import get_instagram_reel, get_instagram_shortcode
 from models.video.video_frames_comparator import VideoFramesComparatorModel
 
@@ -19,6 +20,7 @@ class InstagramReelVideoComparatorAPI:
             logs (bool, optional): Whether to log metadata. Defaults to False.
             metadata (bool, optional): Whether to store logs/metadata. Defaults to True.
         """
+        start_time = time.time()
         self.metadata = {"logs": []} if metadata else {}
         self.logs = logs
         self.metadata_enabled = metadata
@@ -39,6 +41,8 @@ class InstagramReelVideoComparatorAPI:
         # Perform video comparison
         self.prediction = self.model.compare_videos(self.video1, self.video2, start_frame, end_frame)
         self._log_prediction()
+        end_time = time.time()
+        self.time_to_response = end_time - start_time
         # Extract and store metadata only if metadata=True
         if metadata:
             self._extract_and_store_metadata(start_frame, end_frame)
@@ -128,7 +132,8 @@ class InstagramReelVideoComparatorAPI:
             "_start_frame": int(start_frame),
             "_end_frame": int(end_frame),
             "model": self.model_name,
-            "prediction": round(self.prediction / 100, 4) if self.prediction else None
+            "prediction": round(self.prediction / 100, 4) if self.prediction else None,
+            "time_to_response_seconds": round(self.time_to_response, 2)
         })
 
     def _log(self, message):

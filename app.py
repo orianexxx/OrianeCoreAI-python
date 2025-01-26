@@ -1,4 +1,5 @@
 import os
+import time
 import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Depends
@@ -179,6 +180,7 @@ async def reels_comparator(
         \n- HTTPException: If the input URLs or shortcodes are invalid or an error occurs.
     """
     try:
+        start_time = time.time()
         import json
         models_config = json.loads(models_config)
         if not isinstance(models_config, list):
@@ -213,12 +215,15 @@ async def reels_comparator(
             reels_similarity = audio_similarity
         else:
             reels_similarity = -1.0
+        end_time = time.time()
+        time_to_response = round(end_time - start_time, 2)
         response = {
-            "reels_similarity": round(reels_similarity, 2),
+            "total_similarity": round(reels_similarity, 2),
             "video_similarity": round(video_similarity, 2) if video_similarity is not None else None,
             "audio_similarity": round(audio_similarity, 2) if audio_similarity is not None else None,
             "video_model_percentage": video_percentage,
             "audio_model_percentage": audio_percentage,
+            "time_to_response_seconds": time_to_response
         }
         if metadata:
             response["metadata"] = {

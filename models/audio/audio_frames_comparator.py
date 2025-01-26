@@ -20,7 +20,7 @@ class AudioFramesComparatorModel:
     Class for comparing audio files using Wav2Vec2.
     """
 
-    def __init__(self, model="facebook/wav2vec2-base", log_errors=True, threshold=0.5):
+    def __init__(self, model="facebook/wav2vec2-base", log_errors=True):
         """
         Initializes the AudioFramesComparatorModel class with Wav2Vec2.
         Args:
@@ -32,7 +32,6 @@ class AudioFramesComparatorModel:
         self.model = Wav2Vec2Model.from_pretrained(model)
         self.processor = Wav2Vec2FeatureExtractor.from_pretrained(model)
         self.log_errors = log_errors
-        self.threshold = threshold
 
     def log(self, message):
         """Logs a message if logging is enabled."""
@@ -146,8 +145,6 @@ class AudioFramesComparatorModel:
             embedding2 = embedding2.reshape(1, -1) if embedding2.ndim == 1 else embedding2
             similarity = cosine_similarity(embedding1, embedding2)[0][0]
             similarity = max(0.0, min(similarity, 1.0))  # Clamp between 0 and 1
-            if similarity < self.threshold:
-                return 0.0
             return round(similarity * 100, 2)
         except Exception as e:
             self.log(f"Error calculating similarity: {e}")
