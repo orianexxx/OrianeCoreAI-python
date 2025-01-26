@@ -15,8 +15,9 @@ class VideoFramesComparatorModel:
         """
         Initializes the InstagramVideoComparator class with Timesformer.
         """
+        self.model_name = model
         self.model = TimesformerModel.from_pretrained(model)
-        self.processor = VideoMAEImageProcessor.from_pretrained(model)  # Use VideoMAEImageProcessor
+        self.processor = VideoMAEImageProcessor.from_pretrained(model)
         self.log_errors = log_errors
 
     def log(self, message):
@@ -37,28 +38,22 @@ class VideoFramesComparatorModel:
         try:
             start_frame = int(start_frame)
             end_frame = int(end_frame)
-
             self.log(f"Video content size: {len(video_content)} bytes")
-
             video_file = "temp_video.mp4"
             with open(video_file, "wb") as f:
                 f.write(video_content)
-
             cap = cv2.VideoCapture(video_file)
             if not cap.isOpened():
                 self.log("Failed to open video for frame extraction.")
                 os.remove(video_file)
                 return None
-
             total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
             self.log(f"Total frames in video: {total_frames}")
-
             if total_frames == 0:
                 self.log("Video has no frames.")
                 cap.release()
                 os.remove(video_file)
                 return None
-
             start_frame = max(0, start_frame)
             end_frame = min(total_frames, end_frame)
             if start_frame >= end_frame:
@@ -66,7 +61,6 @@ class VideoFramesComparatorModel:
                 cap.release()
                 os.remove(video_file)
                 return None
-
             frames = []
             for frame_idx in range(start_frame, end_frame):
                 cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
@@ -76,7 +70,6 @@ class VideoFramesComparatorModel:
                     break
                 frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 frames.append(frame)
-
             cap.release()
             os.remove(video_file)
             return frames if len(frames) > 0 else None
@@ -98,14 +91,11 @@ class VideoFramesComparatorModel:
         if not frames or len(frames) < 8:
             self.log("Insufficient frames for embedding generation.")
             return None
-
         try:
             resized_frames = [cv2.resize(frame, (224, 224)) for frame in frames]
-
             inputs = self.processor(images=resized_frames, return_tensors="pt")  # Use 'images' argument
             with torch.no_grad():
                 embeddings = self.model(**inputs).last_hidden_state
-
             return embeddings.mean(dim=1).squeeze(0).numpy()
         except Exception as e:
             self.log(f"Error generating video embedding: {e}")
@@ -125,19 +115,13 @@ class VideoFramesComparatorModel:
         if not video1 or not video2:
             self.log("Invalid shortcodes extracted from URLs.")
             return -1.0
-
         embedding1 = self.get_video_embedding(video1, start_frame, end_frame)
         embedding2 = self.get_video_embedding(video2, start_frame, end_frame)
-
         if embedding1 is None or embedding2 is None:
             self.log("Failed to generate embeddings for one or both videos.")
             return 0.0
-
         self.log(f"Embedding 1: {embedding1}")
         self.log(f"Embedding 2: {embedding2}")
-
         similarity = cosine_similarity([embedding1], [embedding2])[0][0]
-
         similarity = float(similarity)
-
         return round(similarity * 100, 2)

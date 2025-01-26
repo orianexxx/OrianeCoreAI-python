@@ -11,7 +11,8 @@
         "param_name": "patch_size",
         "param_value": "32"
       }
-    ]
+    ],
+    "used": false
   },
   {
     "id": 2,
@@ -25,7 +26,8 @@
         "param_name": "patch_size",
         "param_value": "32"
       }
-    ]
+    ],
+    "used": true
   },
   {
     "id": 3,
