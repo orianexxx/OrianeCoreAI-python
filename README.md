@@ -57,7 +57,7 @@ Once is built, run the container by:
 docker run -p 8080:8080 dev/oriane-ai-server
 ```
 
-In your browser navigate to: http://localhost:8000/docs
+In your browser navigate to: http://localhost:8080/docs
 
 ## Contribute
 
