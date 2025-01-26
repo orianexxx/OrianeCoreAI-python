@@ -35,7 +35,6 @@ python3 install -r requirements.txt
 python3 main.py
 ```
 
-
 > Server should be running on: [localhost](http://localhost:8080/)
 > API Swagger: http://localhost:8080/docs
 
