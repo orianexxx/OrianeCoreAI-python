@@ -158,7 +158,7 @@ class InstagramReelVideoComparatorAPI:
             return None, None, None
         try:
             # Save video content to a temporary file
-            video_file = "temp_video.mp4"
+            video_file = "tmp/temp_video.mp4"
             with open(video_file, "wb") as f:
                 f.write(video_content)
             # Open video file using OpenCV

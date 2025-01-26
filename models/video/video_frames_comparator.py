@@ -39,7 +39,7 @@ class VideoFramesComparatorModel:
             start_frame = int(start_frame)
             end_frame = int(end_frame)
             self.log(f"Video content size: {len(video_content)} bytes")
-            video_file = "temp_video.mp4"
+            video_file = "tmp/temp_video.mp4"
             with open(video_file, "wb") as f:
                 f.write(video_content)
             cap = cv2.VideoCapture(video_file)

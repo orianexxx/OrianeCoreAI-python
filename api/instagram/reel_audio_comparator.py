@@ -72,7 +72,7 @@ class InstagramReelAudioComparatorAPI:
             return None, None
         try:
             # Save to temporary file
-            video_file = "temp_video.mp4"
+            video_file = "tmp/temp_video.mp4"
             with open(video_file, "wb") as f:
                 f.write(video_content)
             # Load full audio
@@ -117,7 +117,7 @@ class InstagramReelAudioComparatorAPI:
         """
         try:
             # Save video content to a temporary file
-            video_file = "temp_video.mp4"
+            video_file = "tmp/temp_video.mp4"
             with open(video_file, "wb") as f:
                 f.write(video_content)
             # Open the video file using OpenCV

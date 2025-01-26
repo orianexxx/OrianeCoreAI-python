@@ -10,8 +10,8 @@ https://www.python.org/downloads/release/python-3110/
 
 - For MacOS and Linux:
 ```bash
-which python3
-python3 -m venv .venv
+which python
+python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python app.py # 1. For development, 
@@ -76,4 +76,33 @@ aws ecs create-service --cluster <your-cluster-name> --service-name oriane-ai-se
 3. Check the service status:
 ```bash
 aws ecs describe-services --cluster <your-cluster-name> --services oriane-ai-service
+```
+
+## Deploy to AWS EC2
+
+### Step 1: Prerequisites
+
+1. AWS Account: Ensure you have an AWS account.
+
+2. AWS CLI: Install and configure the AWS CLI on your local machine.
+
+  2.1. Install: https://docs.aws.amazon.com/cli/latest/userguide/install-cliv2.html
+
+  2.2. Configure: Run aws configure and provide your AWS credentials.
+
+3. SSH Key Pair: Create an SSH key pair for accessing your EC2 instance.
+
+  3.1. Create a key pair:
+```bash
+aws ec2 create-key-pair --key-name OrianeAIKey --query 'KeyMaterial' --output text > OrianeAIKey.pem
+```
+  3.2. Set permissions for the key file:
+```bash
+chmod 400 OrianeAIKey.pem
+```
+
+### Step 2: Connect to the EC2 instance
+
+```bash
+ssh -i OrianeAIKey.pem ubuntu@<public-ip>
 ```
