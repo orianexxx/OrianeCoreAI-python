@@ -110,11 +110,11 @@ class VideoFramesComparatorModel:
             start_frame (int, optional): The start frame for video comparison. Defaults to 0.
             end_frame (int, optional): The end frame for video comparison. Defaults to 32.
         Returns:
-            float: The similarity percentage between 0.0 and 100.0, or -1.0 if invalid URLs or shortcodes were extracted.
+            float: The similarity percentage between 0.0 and 100.0, or None if invalid URLs or shortcodes were extracted.
         """
         if not video1 or not video2:
             self.log("Invalid shortcodes extracted from URLs.")
-            return -1.0
+            return None
         embedding1 = self.get_video_embedding(video1, start_frame, end_frame)
         embedding2 = self.get_video_embedding(video2, start_frame, end_frame)
         if embedding1 is None or embedding2 is None:

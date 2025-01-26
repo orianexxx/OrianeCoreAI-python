@@ -122,15 +122,15 @@ class AudioFramesComparatorModel:
             audio1_segment (np.ndarray): The first audio segment as a numpy array.
             audio2_segment (np.ndarray): The second audio segment as a numpy array.
         Returns:
-            float: The similarity percentage between 0.0 and 100.0, or -1.0 if invalid.
+            float: The similarity percentage between 0.0 and 100.0, or None if invalid.
         """
         # Check for None or empty arrays
         if audio1_segment is None or audio2_segment is None:
             self.log("One or both audio segments are None.")
-            return -1.0
+            return None
         if audio1_segment.size == 0 or audio2_segment.size == 0:
             self.log("One or both audio segments are empty.")
-            return -1.0
+            return None
         # Generate embeddings
         embedding1 = self.get_audio_embedding(audio1_segment)
         embedding2 = self.get_audio_embedding(audio2_segment)

@@ -58,5 +58,22 @@ docker run -p 8080:8080 dev/oriane-ai-server
 
 In your browser navigate to: http://localhost:8080/docs
 
-## Contribute
 
+## Deploy Docker to AWS
+
+Push to AWS Elastic Container Registry (ECR):
+
+1. Create an ECS task definition:
+```bash
+aws ecs register-task-definition --cli-input-json file://task-definition.json
+```
+
+2. Create an ECS service:
+```bash
+aws ecs create-service --cluster <your-cluster-name> --service-name oriane-ai-service --task-definition oriane-ai-task --desired-count 1
+```
+
+3. Check the service status:
+```bash
+aws ecs describe-services --cluster <your-cluster-name> --services oriane-ai-service
+```

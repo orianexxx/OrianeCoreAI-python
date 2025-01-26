@@ -102,7 +102,7 @@ async def reels_video_comparator(
         response = {"similarity_percentage": similarity}
         if metadata:
             response["metadata"] = api.metadata
-        if similarity == -1.0:
+        if similarity == None:
             raise HTTPException(status_code=400, detail="Failed to fetch one or both videos.")
         return response
     except ValueError as e:
@@ -142,7 +142,7 @@ async def reels_audio_comparator(
         response = {"similarity_percentage": similarity}
         if metadata:
             response["metadata"] = api.metadata
-        if similarity == -1.0:
+        if similarity == None:
             raise HTTPException(status_code=400, detail="Failed to fetch or process one or both videos.")
         return response
     except ValueError as e:
@@ -214,7 +214,7 @@ async def reels_comparator(
         elif audio_similarity is not None:
             reels_similarity = audio_similarity
         else:
-            reels_similarity = -1.0
+            reels_similarity = None
         end_time = time.time()
         time_to_response = round(end_time - start_time, 2)
         response = {
@@ -230,7 +230,7 @@ async def reels_comparator(
                 "video": video_metadata,
                 "audio": audio_metadata,
             }
-        if reels_similarity == -1.0:
+        if reels_similarity == None:
             raise HTTPException(status_code=400, detail="Failed to fetch or process one or both videos.")
         return response
     except ValueError as e:
