@@ -18,4 +18,4 @@ pip list | grep "fastapi\|uvicorn"
 
 cp .env.sample .env
 
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn app:app --host 0.0.0.0 --port 8000
