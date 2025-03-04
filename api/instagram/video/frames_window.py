@@ -2,10 +2,10 @@ import os
 import cv2
 import time
 from lib.scraping.instagram import get_instagram_reel, get_instagram_shortcode
-from models.video.frames_window import VideoFramesComparatorModel
+from models.video.frames_window import VideoFramesWindowComparatorModel
 
 
-class InstagramReelVideoComparatorAPI:
+class InstagramVideoFramesWindowAPI:
     """
     API Controller for VideoFramesComparator model.
     """
@@ -35,7 +35,7 @@ class InstagramReelVideoComparatorAPI:
         # Log video fetch status
         self._log_video_fetch()
         # Initialize model
-        self.model = VideoFramesComparatorModel(log_errors=logs)
+        self.model = VideoFramesWindowComparatorModel(log_errors=logs)
         self.model_name = self.model.model_name
         self._log_model_initialization()
         # Perform video comparison
@@ -129,9 +129,10 @@ class InstagramReelVideoComparatorAPI:
             "video2_duration_in_secs": round(self.video2_duration, 2),
             "video1_frames": self.video1_frames,
             "video2_frames": self.video2_frames,
+            "model": self.model_name,
+            "variant": "frames_window",
             "_start_frame": int(start_frame),
             "_end_frame": int(end_frame),
-            "model": self.model_name,
             "prediction": round(self.prediction / 100, 4) if self.prediction else None,
             "time_to_response_seconds": round(self.time_to_response, 2)
         })

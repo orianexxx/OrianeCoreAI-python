@@ -4,7 +4,7 @@ import cv2
 from transformers import TimesformerModel, VideoMAEImageProcessor
 from sklearn.metrics.pairwise import cosine_similarity
 
-class VideoFramesComparatorModel:
+class VideoFramesWindowComparatorModel:
     """
     Class for comparing Instagram videos using Timesformer.
     """
