@@ -2,7 +2,7 @@ import os
 import cv2
 import time
 from lib.scraping.instagram import get_instagram_reel, get_instagram_shortcode
-from models.video.video_frames_comparator import VideoFramesComparatorModel
+from models.video.frames_window_comparator import VideoFramesComparatorModel
 
 
 class InstagramReelVideoComparatorAPI:
