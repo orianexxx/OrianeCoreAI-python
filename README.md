@@ -1,6 +1,6 @@
 # Oriane-AI-python
 
-For fast prototyping.
+For fast prototyping and testing.
 
 ## Getting started
 
