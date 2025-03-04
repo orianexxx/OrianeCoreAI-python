@@ -8,6 +8,20 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.openapi.docs import get_swagger_ui_html
 from api.instagram.reel_video_comparator import InstagramReelVideoComparatorAPI
 from api.instagram.reel_audio_comparator import InstagramReelAudioComparatorAPI
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    handlers=[
+    logging.FileHandler(f"{os.path.expanduser('~')}/oriane-ai-server-dev.log"),
+        logging.StreamHandler()
+    ]
+)
+
+logger = logging.getLogger(__name__)
+
+logger.info("FastAPI application is starting...")
 
 # Load environment variables from .env file
 load_dotenv()
