@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 
 # virtual enviroment
+venv/
 .venv/
 
 # Python distribution / packaging
@@ -58,3 +59,6 @@ coverage.xml
 .elasticbeanstalk/*
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
+
+# VPS Keys
+keys/

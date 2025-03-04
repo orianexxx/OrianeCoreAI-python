@@ -2,6 +2,17 @@ import os
 import logging
 from datetime import datetime
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.FileHandler(os.path.join(os.path.expanduser("~"), "oriane-ai-server-dev.log")),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
+logger.info("FastAPI application is starting...")
+
 class CustomFormatter(logging.Formatter):
   '''
   Custom log formatter that includes milliseconds in the timestamp.
