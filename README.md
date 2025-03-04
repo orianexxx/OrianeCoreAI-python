@@ -1,4 +1,6 @@
-# Oriane-AI-Server
+# Oriane-AI-python
+
+For fast prototyping and testing.
 
 ## Getting started
 
@@ -10,8 +12,8 @@ https://www.python.org/downloads/release/python-3110/
 
 - For MacOS and Linux:
 ```bash
-which python
-python -m venv .venv
+which python3
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python app.py # 1. For development, 
