@@ -1,4 +1,6 @@
-# Oriane-AI-Server
+# Oriane-AI-python
+
+For fast prototyping.
 
 ## Getting started
 
