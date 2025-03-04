@@ -1,13 +1,5 @@
-import os
-from dotenv import load_dotenv
+from env import API_HOST, API_PORT, API_USERNAME, API_PASSWORD
 from app import run_app
-
-load_dotenv()
-
-API_HOST = os.getenv("HOST", "127.0.0.1")
-API_PORT = int(os.getenv("PORT", 8080))
-API_USERNAME = os.getenv("API_USERNAME")
-API_PASSWORD = os.getenv("API_PASSWORD")
 
 if not API_USERNAME or not API_PASSWORD:
     raise RuntimeError("API_USERNAME or API_PASSWORD not set in .env file")
