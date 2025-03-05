@@ -1,4 +1,4 @@
-# Oriane-AI-python
+# OrianeCoreAI-python
 
 For fast prototyping and testing.
 

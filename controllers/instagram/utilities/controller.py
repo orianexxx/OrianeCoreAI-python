@@ -28,7 +28,7 @@ async def get_instagram_video_analyzer(
         # Initialize API for fetching videos and metadata
         api = InstagramVideoAnalyzerAPI(shortcodes, metadata=metadata, logs=True)
         
-        response = {"results": api.results}
+        response = {"data": api.results}
         
         if metadata:
             response["metadata"] = api.metadata
