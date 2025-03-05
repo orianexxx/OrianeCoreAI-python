@@ -81,9 +81,9 @@ class InstagramVideoFramesWindowAPI:
         """
         if self.logs:
             if self.model:
-                self._log("Initialized VideoFramesComparatorModel model")
+                self._log("Initialized VideoFramesWindow model")
             else:
-                self._log("Failed to initialize VideoFramesComparatorModel model")
+                self._log("Failed to initialize VideoFramesWindow model")
 
     def _log_prediction(self):
         """

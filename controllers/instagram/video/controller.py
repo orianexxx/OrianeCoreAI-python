@@ -38,7 +38,7 @@ async def get_instagram_video_frames_window(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/instagram/video/frames_window_bulk", tags=[CONTROLLER_NAME])
+@router.post("/instagram/video/frames_window/bulk", tags=[CONTROLLER_NAME])
 async def post_instagram_video_frames_window_bulk(
     credentials: HTTPBasicCredentials = Depends(verify_credentials),
     shortcode1: str = Query(..., description="Shortcode or URL for the base video"),
@@ -68,7 +68,7 @@ async def post_instagram_video_frames_window_bulk(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/instagram/video/frames_splitting", tags=[CONTROLLER_NAME])
-async def get_instagram_video_frames_window(
+async def get_instagram_video_frames_splitting(
     credentials: HTTPBasicCredentials = Depends(verify_credentials),
     shortcode1: str = Query(...),
     shortcode2: str = Query(...),
@@ -94,7 +94,7 @@ async def get_instagram_video_frames_window(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/instagram/video/frames_splitting_bulk", tags=[CONTROLLER_NAME])
+@router.post("/instagram/video/frames_splitting/bulk", tags=[CONTROLLER_NAME])
 async def post_instagram_video_frames_splitting_bulk(
     credentials: HTTPBasicCredentials = Depends(verify_credentials),
     shortcode1: str = Query(..., description="Shortcode or URL for the base video"),

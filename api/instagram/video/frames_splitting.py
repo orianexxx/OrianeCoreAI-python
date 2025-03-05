@@ -1,7 +1,7 @@
 import os
-import cv2
 import time
-from lib.scraping.instagram import get_instagram_reel, get_instagram_shortcode
+import cv2
+from lib.scraping.instagram2 import get_instagram_reel, get_instagram_shortcode
 from models.video.frames_splitting import VideoFramesSplittingComparatorModel
 
 
@@ -9,14 +9,13 @@ class InstagramVideoFramesSplittingAPI:
     """
     API Controller for VideoFramesComparator model.
     """
-    def __init__(self, url1: str, url2: str, frames_number=8, end_frame=32, logs=False, metadata=True):
+    def __init__(self, url1: str, url2: str, frames_number=8, logs=False, metadata=True):
         """
         Initializes the InstagramVideoComparator class with Timesformer.
         Args:
             url1 (str): The URL or shortcode of the first Instagram video.
             url2 (str): The URL or shortcode of the second Instagram video.
-            start_frame (int, optional): The start frame for video comparison. Defaults to 0.
-            end_frame (int, optional): The end frame for video comparison. Defaults to 32.
+            frames_number (int, optional): Number of frames to extract. Defaults to 8.
             logs (bool, optional): Whether to log metadata. Defaults to False.
             metadata (bool, optional): Whether to store logs/metadata. Defaults to True.
         """
@@ -34,18 +33,60 @@ class InstagramVideoFramesSplittingAPI:
         self.video2 = get_instagram_reel(self.shortcode2)
         # Log video fetch status
         self._log_video_fetch()
+        
+        # Extract metadata
+        self.video1_duration, self.video1_frames, self.video1_resolution = self._extract_video_metadata(self.video1)
+        self.video2_duration, self.video2_frames, self.video2_resolution = self._extract_video_metadata(self.video2)
+        
+        # Compute frame indices
+        self.frames_indices1 = self._compute_frame_indices(self.video1_duration, self.video1_frames, frames_number)
+        self.frames_indices2 = self._compute_frame_indices(self.video2_duration, self.video2_frames, frames_number)
+        
         # Initialize model
         self.model = VideoFramesSplittingComparatorModel(log_errors=logs)
         self.model_name = self.model.model_name
         self._log_model_initialization()
+        
         # Perform video comparison
         self.prediction = self.model.compare_videos(self.video1, self.video2, frames_number)
         self._log_prediction()
+        
         end_time = time.time()
         self.time_to_response = end_time - start_time
+        
         # Extract and store metadata only if metadata=True
         if metadata:
-            self._extract_and_store_metadata(frames_number)
+            self._store_metadata(frames_number)
+
+    def _log_model_initialization(self):
+        """
+        Logs the model initialization status.
+        """
+        if self.logs:
+            if self.model:
+                self._log("Initialized VideoFramesSplitting model")
+            else:
+                self._log("Failed to initialize VideoFramesSplitting model")
+
+    def _log_prediction(self):
+        """
+        Logs the prediction result.
+        """
+        if self.logs:
+            if self.prediction:
+                self._log(f"Got prediction: {self.prediction}")
+            else:
+                self._log("Failed to get prediction from model")
+
+
+    def _compute_frame_indices(self, duration, total_frames, frames_number):
+        """
+        Computes evenly spaced frame indices based on video duration and frame count.
+        """
+        if not duration or not total_frames or frames_number <= 0:
+            return []
+        step = total_frames / frames_number
+        return [int(i * step) for i in range(frames_number)]
 
     def _validate_shortcodes(self):
         """
@@ -65,50 +106,32 @@ class InstagramVideoFramesSplittingAPI:
         Logs the video fetch status.
         """
         if self.logs:
-            if self.video1:
-                self._log(f"Fetched video1 content size: {len(self.video1) if self.video1 else 0} bytes")
-            else:
-                self._log(f"Failed to fetch video1 content for shortcode: {self.shortcode1}")
+            self._log(f"Fetched video1: {len(self.video1) if self.video1 else 0} bytes")
+            self._log(f"Fetched video2: {len(self.video2) if self.video2 else 0} bytes")
 
-            if self.video2:
-                self._log(f"Fetched video2 content size: {len(self.video2) if self.video2 else 0} bytes")
-            else:
-                self._log(f"Failed to fetch video2 content for shortcode: {self.shortcode2}")
-
-    def _log_model_initialization(self):
+    def _extract_video_metadata(self, video_content):
         """
-        Logs the model initialization status.
+        Extracts video duration, frame count, and resolution.
         """
-        if self.logs:
-            if self.model:
-                self._log("Initialized VideoFramesComparatorModel model")
-            else:
-                self._log("Failed to initialize VideoFramesComparatorModel model")
-
-    def _log_prediction(self):
-        """
-        Logs the prediction result.
-        """
-        if self.logs:
-            if self.prediction:
-                self._log(f"Got prediction: {self.prediction}")
-            else:
-                self._log("Failed to get prediction from model")
-
-    def _extract_and_store_metadata(self, start_frame, end_frame):
-        """
-        Extracts and stores video metadata if metadata=True.
-        """
-        # Extract video metadata
-        self.video1_size = len(self.video1) if self.video1 else None
-        self.video2_size = len(self.video2) if self.video2 else None
-        self.video1_duration, self.video1_frames, self.video1_resolution = self._extract_video_metadata(self.video1)
-        self.video2_duration, self.video2_frames, self.video2_resolution = self._extract_video_metadata(self.video2)
-        # Determine video quality
-        self.video1_quality = self._get_video_quality(self.video1_resolution)
-        self.video2_quality = self._get_video_quality(self.video2_resolution)
-        # Store metadata
-        self._store_metadata(start_frame, end_frame)
+        if not video_content:
+            return None, None, None
+        try:
+            video_file = "tmp/temp_video.mp4"
+            with open(video_file, "wb") as f:
+                f.write(video_content)
+            cap = cv2.VideoCapture(video_file)
+            if not cap.isOpened():
+                return None, None, None
+            fps = cap.get(cv2.CAP_PROP_FPS)
+            total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+            duration = total_frames / fps if fps > 0 else None
+            resolution = (int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+            cap.release()
+            os.remove(video_file)
+            return duration, total_frames, resolution
+        except Exception as e:
+            self._log(f"Error extracting video metadata: {e}")
+            return None, None, None
 
     def _store_metadata(self, frames_number):
         """
@@ -117,23 +140,16 @@ class InstagramVideoFramesSplittingAPI:
         if not self.metadata_enabled:
             return
         self.metadata.update({
-            "video1_size_in_bytes": self.video1_size,
-            "video2_size_in_bytes": self.video2_size,
-            "video1_size_in_mb": round(self.video1_size / (1024 * 1024), 2) if self.video1_size else None,
-            "video2_size_in_mb": round(self.video2_size / (1024 * 1024), 2) if self.video2_size else None,
-            "video1_resolution": self.video1_resolution,
-            "video2_resolution": self.video2_resolution,
-            "video1_quality": self.video1_quality,
-            "video2_quality": self.video2_quality,
-            "video1_duration_in_secs": round(self.video1_duration, 2),
-            "video2_duration_in_secs": round(self.video2_duration, 2),
+            "video1_duration": round(self.video1_duration, 2),
+            "video2_duration": round(self.video2_duration, 2),
             "video1_frames": self.video1_frames,
             "video2_frames": self.video2_frames,
+            "frames_indices_video1": self.frames_indices1,
+            "frames_indices_video2": self.frames_indices2,
+            "frames_number": frames_number,
             "model": self.model_name,
-            "variant": "frames_splitting",
-            "_frames_number": int(frames_number),
-            "prediction": round(self.prediction / 100, 4) if self.prediction else None,
-            "time_to_response_seconds": round(self.time_to_response, 2)
+            "time_to_response_seconds": round(self.time_to_response, 2),
+            "prediction": round(self.prediction / 100, 4) if self.prediction else None
         })
 
     def _log(self, message):
@@ -145,56 +161,3 @@ class InstagramVideoFramesSplittingAPI:
                 self.metadata["logs"].append(message)
             else:
                 print(f"[LOG] {message}")
-
-    def _extract_video_metadata(self, video_content):
-        """
-        Extracts video duration (in seconds), total frame count, and resolution using OpenCV.
-        Args:
-            video_content (bytes): The video content as bytes.
-        Returns:
-            tuple: A tuple containing the duration (in seconds), total frame count, and resolution (width, height).
-        """
-        if not video_content:
-            return None, None, None
-        try:
-            # Save video content to a temporary file
-            video_file = "tmp/temp_video.mp4"
-            with open(video_file, "wb") as f:
-                f.write(video_content)
-            # Open video file using OpenCV
-            cap = cv2.VideoCapture(video_file)
-            if not cap.isOpened():
-                return None, None, None
-            # Extract duration, frame count, and resolution
-            fps = cap.get(cv2.CAP_PROP_FPS)
-            total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-            duration = total_frames / fps if fps > 0 else None
-            width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-            height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-            resolution = (width, height)
-            cap.release()
-            os.remove(video_file)
-            return duration, total_frames, resolution
-        except Exception as e:
-            self._log(f"Error extracting video metadata: {e}")
-            return None, None, None
-
-    def _get_video_quality(self, resolution):
-        """
-        Determines video quality based on resolution.
-        Args:
-            resolution (tuple): Video resolution as (width, height).
-        Returns:
-            str: The quality of the video (e.g., Full HD, HD, SD, Low).
-        """
-        if not resolution:
-            return "Unknown"
-        height, width = resolution
-        if width >= 1920 and height >= 1080:
-            return "Full HD"
-        elif width >= 1280 and height >= 720:
-            return "HD"
-        elif width >= 854 and height >= 480:
-            return "SD"
-        else:
-            return "Low"

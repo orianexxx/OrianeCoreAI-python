@@ -32,8 +32,10 @@ async def read_root():
 
 # Load API controllers
 from controllers.instagram.video.controller import router as instagram_video_router
+from controllers.instagram.utilities.controller import router as instagram_utilities_router
 
 app.include_router(instagram_video_router)
+app.include_router(instagram_utilities_router)
 
 def run_app(host: str, port: int):
     uvicorn.run(app, host=host, port=port)
