@@ -1,7 +1,7 @@
 import os
 import time
 import cv2
-from lib.scraping.instagram2 import get_instagram_reel, get_instagram_shortcode
+from lib.scraping.instagram import get_instagram_reel, get_instagram_shortcode
 from models.video.frames_splitting import VideoFramesSplittingComparatorModel
 
 
