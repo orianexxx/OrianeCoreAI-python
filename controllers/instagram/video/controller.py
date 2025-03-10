@@ -137,8 +137,8 @@ class Params(BaseModel):
     frames_splitting: FramesSplittingParams | None = None
     frames_window: FramesWindowParams | None = None
 
-@router.post("/instagram/video/frames_splitting/async", tags=[CONTROLLER_NAME])
-async def post_instagram_video_frames_splitting_async(
+@router.post("/instagram/video/async", tags=[CONTROLLER_NAME])
+async def post_instagram_video_models_async(
     credentials: HTTPBasicCredentials = Depends(verify_credentials),
     job_id: str = Query(..., description="Unique job ID for the request"),
     variant: str = Query(..., description="The variant of the model to use ('frames_splitting' or 'frames_window')"),
