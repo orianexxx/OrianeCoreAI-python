@@ -31,9 +31,11 @@ async def read_root():
     return {"message": API_MESSAGE}
 
 # Load API controllers
+from controllers.instagram.jobs.controller import router as instagram_jobs_controller
 from controllers.instagram.video.controller import router as instagram_video_router
 from controllers.instagram.utilities.controller import router as instagram_utilities_router
 
+app.include_router(instagram_jobs_controller)
 app.include_router(instagram_video_router)
 app.include_router(instagram_utilities_router)
 

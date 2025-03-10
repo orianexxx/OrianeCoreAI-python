@@ -1,0 +1,78 @@
+from fastapi import APIRouter, HTTPException, Query, Depends, Body
+from fastapi.security import HTTPBasicCredentials
+from pydantic import BaseModel
+from auth.basic import verify_credentials
+from api.instagram.video.frames_window_async import InstagramVideoFramesWindowAsyncAPI
+from api.instagram.video.frames_splitting_async import InstagramVideoFramesSplittingAsyncAPI
+
+CONTROLLER_NAME = "Instagram Jobs"
+
+router = APIRouter()
+
+class FramesSplittingParams(BaseModel):
+    split_frames: int = 8
+
+class FramesWindowParams(BaseModel):
+    start_frame: int = 0
+    end_frame: int = 32
+
+class Params(BaseModel):
+    frames_splitting: FramesSplittingParams | None = None
+    frames_window: FramesWindowParams | None = None
+
+@router.post("/instagram/video/async", tags=[CONTROLLER_NAME])
+async def post_instagram_video_models_async(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
+    job_id: str = Query(..., description="Unique job ID for the request"),
+    variant: str = Query(..., description="The variant of the model to use ('frames_splitting' or 'frames_window')"),
+    shortcode1_list: list[str] = Body(..., embed=True, description="Array of shortcodes 1 or URLs for the videos to compare"),
+    shortcode2_list: list[str] = Body(..., embed=True, description="Array of shortcodes 2 or URLs for the videos to compare"),
+    params: Params = Body(..., description="Configuration parameters for the selected model"),
+    metadata: bool = Query(True, description="Whether to include metadata in the response")
+):
+    """
+    Async comparation of Instagram videos.
+    - Fetches each video in `shortcode1_list` once.
+    - Iterates over `shortcode2_list`, fetching each video and comparing it with each video in `shortcode1_list`.
+    - Stores results in the Supabase `ai-results` table using the provided `job_id`.
+    - Returns an array of comparison results.
+    **Variants:**
+    - `frames_splitting`: Requires `params.frames_splitting.split_frames`.
+    - `frames_window`: Requires `params.frames_window.start_frame` and `params.frames_window.end_frame`.
+    """
+    try:
+        if variant == "frames_splitting":
+            if not params.frames_splitting:
+                raise HTTPException(status_code=400, detail="Missing required params.frames_splitting object.")
+            api = InstagramVideoFramesSplittingAsyncAPI(
+                job_id=job_id,
+                urls1=shortcode1_list,
+                urls2=shortcode2_list,
+                frames_number=params.frames_splitting.split_frames,
+                logs=True,
+                metadata=metadata
+            )
+        elif variant == "frames_window":
+            if not params.frames_window:
+                raise HTTPException(status_code=400, detail="Missing required params.frames_window object.")
+            api = InstagramVideoFramesWindowAsyncAPI(
+                job_id=job_id,
+                urls1=shortcode1_list,
+                urls2=shortcode2_list,
+                start_frame=params.frames_window.start_frame,
+                end_frame=params.frames_window.end_frame,
+                logs=True,
+                metadata=metadata
+            )
+        else:
+            raise HTTPException(status_code=400, detail="Invalid variant. Choose 'frames_splitting' or 'frames_window'.")
+        return {
+            "job_id": job_id,
+            "variant": variant,
+            "results": api.results,
+            "time_to_response": api.time_to_response
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
