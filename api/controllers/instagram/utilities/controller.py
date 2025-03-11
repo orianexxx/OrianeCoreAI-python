@@ -2,7 +2,7 @@ from typing import List
 from fastapi import APIRouter, HTTPException, Query, Depends, Body
 from fastapi.security import HTTPBasicCredentials
 from auth.basic import verify_credentials
-from api.instagram.utilities.video_analyzer import InstagramVideoAnalyzerAPI
+from api.services.instagram.utilities.video_analyzer import InstagramVideoAnalyzerAPI
 
 CONTROLLER_NAME = "Instagram Video Utilities"
 

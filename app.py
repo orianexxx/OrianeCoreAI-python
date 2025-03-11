@@ -20,9 +20,9 @@ async def custom_swagger_ui_html():
 async def read_root():
     return {"message": API_MESSAGE}
 
-from controllers.instagram.jobs.controller import router as instagram_jobs_controller
-from controllers.instagram.video.controller import router as instagram_video_router
-from controllers.instagram.utilities.controller import router as instagram_utilities_router
+from api.controllers.instagram.jobs.controller import router as instagram_jobs_controller
+from api.controllers.instagram.video.controller import router as instagram_video_router
+from api.controllers.instagram.utilities.controller import router as instagram_utilities_router
 
 app.include_router(instagram_jobs_controller)
 app.include_router(instagram_video_router)

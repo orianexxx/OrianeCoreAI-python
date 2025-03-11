@@ -1,11 +1,10 @@
 from fastapi import APIRouter, HTTPException, Query, Depends, Body
 from fastapi.security import HTTPBasicCredentials
-from pydantic import BaseModel
 from auth.basic import verify_credentials
-from api.instagram.video.frames_window import InstagramVideoFramesWindowAPI
-from api.instagram.video.frames_window_bulk import InstagramVideoFramesWindowBulkAPI
-from api.instagram.video.frames_splitting import InstagramVideoFramesSplittingAPI
-from api.instagram.video.frames_splitting_bulk import InstagramVideoFramesSplittingBulkAPI
+from api.services.instagram.video.frames_window import InstagramVideoFramesWindowAPI
+from api.services.instagram.video.frames_window_bulk import InstagramVideoFramesWindowBulkAPI
+from api.services.instagram.video.frames_splitting import InstagramVideoFramesSplittingAPI
+from api.services.instagram.video.frames_splitting_bulk import InstagramVideoFramesSplittingBulkAPI
 
 CONTROLLER_NAME = "Instagram Video Models"
 

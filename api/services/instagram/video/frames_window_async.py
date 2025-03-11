@@ -18,8 +18,8 @@ class InstagramVideoFramesWindowAsyncAPI:
         self.logs = logs
         self.metadata_enabled = metadata
         self.metadata = {"logs": []} if metadata else {}
-        self.job_id = job_id  # Store job ID
-        self.supabase = init_supabase()  # Initialize Supabase client
+        self.job_id = job_id  
+        self.supabase = init_supabase()  
 
         # Extract and validate shortcodes for video1 list
         self.shortcode1_list = [get_instagram_shortcode(url) for url in urls1]
@@ -33,13 +33,19 @@ class InstagramVideoFramesWindowAsyncAPI:
             self._log("One or more shortcodes for video2 are invalid")
             raise ValueError("Invalid URL or shortcode for one or more video 2")
 
+        # Calculate total permutations and update the ai_jobs table
+        self.total_permutations = len(self.shortcode1_list) * len(self.shortcode2_list)
+        self.permutations_processed = 0
+        self._update_ai_job({"permutations_processed": self.permutations_processed})
+
         # Fetch videos for urls1 once
         self.videos1 = {}
         for shortcode1 in self.shortcode1_list:
             video1 = get_instagram_reel(shortcode1)
             if not video1:
                 self._log(f"Failed to fetch video for shortcode1: {shortcode1}")
-                raise ValueError(f"Failed to fetch video for shortcode: {shortcode1}")
+                self._store_error_in_supabase(shortcode1)
+                continue
             self._log(f"Fetched video1 for shortcode: {shortcode1}")
             self.videos1[shortcode1] = video1
 
@@ -53,7 +59,6 @@ class InstagramVideoFramesWindowAsyncAPI:
         for s1, video1 in self.videos1.items():
             for s2 in self.shortcode2_list:
                 start_comparison = time.time()
-
                 result = {
                     "job_id": self.job_id,
                     "monitored": s1,
@@ -63,30 +68,30 @@ class InstagramVideoFramesWindowAsyncAPI:
                 video2 = get_instagram_reel(s2)
                 if not video2:
                     self._log(f"Failed to fetch video for shortcode2: {s2}")
-                    result["similarity"] = None
-                    result["error"] = f"Failed to fetch video for shortcode: {s2}"
-                else:
-                    similarity = self.model.compare_videos(video1, video2, start_frame, end_frame)
-                    result["similarity"] = similarity
+                    self._store_error_in_supabase(s2)
+                    continue
 
-                    if metadata:
-                        video1_metadata = self._extract_video_metadata(video1)
-                        video2_metadata = self._extract_video_metadata(video2)
-                        result["metadata"] = {
-                            "video1": {
-                                "duration": video1_metadata[0],
-                                "frames": video1_metadata[1],
-                                "resolution": video1_metadata[2]
-                            },
-                            "video2": {
-                                "duration": video2_metadata[0],
-                                "frames": video2_metadata[1],
-                                "resolution": video2_metadata[2]
-                            },
-                            "model": self.model_name,
-                            "start_frame": start_frame,
-                            "end_frame": end_frame,
-                        }
+                similarity = self.model.compare_videos(video1, video2, start_frame, end_frame)
+                result["similarity"] = similarity
+
+                if metadata:
+                    video1_metadata = self._extract_video_metadata(video1)
+                    video2_metadata = self._extract_video_metadata(video2)
+                    result["metadata"] = {
+                        "video1": {
+                            "duration": video1_metadata[0],
+                            "frames": video1_metadata[1],
+                            "resolution": video1_metadata[2]
+                        },
+                        "video2": {
+                            "duration": video2_metadata[0],
+                            "frames": video2_metadata[1],
+                            "resolution": video2_metadata[2]
+                        },
+                        "model": self.model_name,
+                        "start_frame": start_frame,
+                        "end_frame": end_frame,
+                    }
 
                 end_comparison = time.time()
                 result["processed_in_secs"] = round(end_comparison - start_comparison, 2)
@@ -98,6 +103,13 @@ class InstagramVideoFramesWindowAsyncAPI:
         end_time = time.time()
         self.time_to_response = round(end_time - start_time, 2)
         self._log(f"Bulk processing completed in {self.time_to_response} seconds")
+
+        # Mark job as completed
+        self._update_ai_job({
+            "state": "completed",
+            "finished_at": time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+            "finished_in": self.time_to_response,
+        })
 
     def _log(self, message: str):
         if self.logs:
@@ -144,7 +156,35 @@ class InstagramVideoFramesWindowAsyncAPI:
             if "metadata" in result:
                 data["metadata"] = result["metadata"]
 
-            response = self.supabase.table("ai-results").insert(data).execute()
+            response = self.supabase.table("ai_results").insert(data).execute()
             self._log(f"Stored result in Supabase: {response}")
+
+            # Increment permutations processed
+            self.permutations_processed += 1
+            self._update_ai_job({"permutations_processed": self.permutations_processed})
         except Exception as e:
             self._log(f"Error storing result in Supabase: {e}")
+
+    def _store_error_in_supabase(self, shortcode: str):
+        """Store errors when fetching a video fails."""
+        try:
+            data = {
+                "job_id": self.job_id,
+                "video_code": shortcode
+            }
+            response = self.supabase.table("ai_errors").insert(data).execute()
+            self._log(f"Stored error in Supabase: {response}")
+
+            # Increment permutations processed
+            self.permutations_processed += 1
+            self._update_ai_job({"permutations_processed": self.permutations_processed})
+        except Exception as e:
+            self._log(f"Error storing error in Supabase: {e}")
+
+    def _update_ai_job(self, updates: dict):
+        """Update ai_jobs table with job progress."""
+        try:
+            response = self.supabase.table("ai_jobs").update(updates).eq("id", self.job_id).execute()
+            self._log(f"Updated ai_jobs: {updates}")
+        except Exception as e:
+            self._log(f"Error updating ai_jobs: {e}")
