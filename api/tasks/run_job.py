@@ -1,9 +1,7 @@
-import logging
 from celery import Celery, shared_task
 from api.services.instagram.video.frames_window_async import InstagramVideoFramesWindowAsyncAPI
 from api.services.instagram.video.frames_splitting_async import InstagramVideoFramesSplittingAsyncAPI
-
-logger = logging.getLogger(__name__)
+from lib.logs import log
 
 celery_app = Celery(
     "instagram_tasks",
@@ -13,7 +11,7 @@ celery_app = Celery(
 
 @shared_task(bind=True)
 def run_instagram_job(self, job_id, shortcode1_list, shortcode2_list, variant, params, metadata):
-    logger.info(f"Starting Instagram job {job_id} with variant {variant}")
+    log(f"Starting Instagram job {job_id} with variant {variant}", level='info')
     try:
         if variant == "frames_splitting":
             api = InstagramVideoFramesSplittingAsyncAPI(
@@ -36,8 +34,8 @@ def run_instagram_job(self, job_id, shortcode1_list, shortcode2_list, variant, p
             )
         else:
             raise ValueError("Invalid variant")
-        logger.info(f"Instagram job {job_id} completed successfully")
+        log(f"Instagram job {job_id} completed successfully", level='info')
         return {"results": api.results, "time_to_response": api.time_to_response}
     except Exception as e:
-        logger.exception(f"Error processing Instagram job {job_id}")
+        log(f"Error processing Instagram job {job_id}: {e}", level='error')
         raise e

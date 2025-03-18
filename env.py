@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 API_TITLE = os.getenv("API_TITLE", "Oriane AI Server")
 API_VERSION = os.getenv("API_VERSION", "v.0.1")
 API_MESSAGE = os.getenv("API_MESSAGE", f"{API_TITLE}. Go to /docs or https://oriane.xyz")
